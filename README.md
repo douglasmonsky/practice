@@ -8,7 +8,7 @@ Your whole monitoring setup as code, run with the [Checkly CLI](https://www.chec
 | API checks generated from a JSON file by a reusable function | [`api-checks/`](api-checks) |
 | The bearer token kept out of the code | A secret in Checkly named `USER_API_TOKEN` |
 | Two check groups | **Playwright checks** and **API checks** |
-| An email when a check fails | [`alert-channels.ts`](alert-channels.ts) → raccoon@checklyhq.com |
+| An email when a check fails | [`alert-channels.ts`](alert-channels.ts) → douglas.monsky@gmail.com |
 | Everything in git | This repo |
 
 ## Get it running
@@ -203,7 +203,7 @@ as you sent them.
 | Locations | `checkly.config.ts` → `checks.locations` | Frankfurt and N. Virginia |
 | How often the Playwright checks run | `tests/playwright.group.check.ts` | every 30 min |
 | How often the API checks run | `api-checks/user-profiles.check.ts` | every 10 min |
-| Alert address | `alert-channels.ts` | raccoon@checklyhq.com |
+| Alert address | `alert-channels.ts` | douglas.monsky@gmail.com |
 | Retries, and how soon to alert | `checkly.config.ts` → `retryStrategy`, `alertEscalationPolicy` | one retry, alert on the first failed run |
 | How slow an API response may be | `api-checks/create-api-checks.ts` → `MAX_RESPONSE_TIME` | 20 seconds |
 | Runtime (Node.js and Playwright versions) | `checkly.config.ts` → `checks.runtimeId` | `2026.04` (Playwright 1.58.2) |
