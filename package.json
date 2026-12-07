@@ -19,5 +19,11 @@
     "@types/node": "^24.0.0",
     "checkly": "10.5.0",
     "typescript": "^5.9.0"
+  },
+  "overrides": {
+    "minimatch": "^11.0.10"
+  },
+  "allowScripts": {
+    "fsevents": false
   }
 }
