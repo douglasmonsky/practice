@@ -442,4 +442,58 @@ $ npx checkly checks run --tags cli           5 check sessions completed: 5 pass
 | Two groups, email channel on every check | Offline parse, deploy preview, then a real deploy read back: 5 subscriptions on the email channel |
 | The repo works from a clean checkout | Fresh clone, `npm ci`, validate, and a deploy preview reporting no changes |
 | Retry and alert rules are in code, not defaults | Offline parse, then the final commit deployed and read back: single retry in the other location, alert on the first failed run, 5 subscriptions, 5 of 5 passing |
-| Not verified | A real alert email. No check failed while deployed, and forcing a failure would have sent mail to the customer's address. The channel's events and subscriptions were read back instead. |
+| Not verified | A real alert email. No check failed while deployed, and forcing a failure would have sent mail to the customer's address. The channel's events and subscriptions were read back instead. Since tested with my own address: see section 9. |
+
+## 9. After submission (Sunday 6 December 2026)
+
+Two follow-ups, added after the challenge was submitted. Everything above is unchanged.
+
+### The alert email, now tested with my own address (8:39 pm)
+
+Section 8 left one row as not verified: a real alert email. The repo alerts to the customer's address, so forcing a
+failure there would have emailed them. In hindsight the fix was simple: test the same alerting against my own
+address. I did that afterwards, in a separate throwaway project on my own account, not in this repo.
+
+The setup matched this repo's alerting: single retry, alert on the first failed run, an email channel with failure and
+recovery on. One API check was made to fail on purpose (asserting status 418 against a real 200), then to pass.
+
+```
+$ npx checkly deploy --force                  Successfully deployed project "Alert email test"   (8:39:36 pm)
+$ npx checkly checks run --check-id …         1 failed; the retry in the other location failed too
+$ npx checkly alert-channels logs 525495      No alert channel logs found                         (15 s later: too early)
+$ npx checkly alert-channels logs 525495      2026-12-07 01:40:09 UTC  success  email  Email is sent successfully
+$ EXPECT_STATUS=200 npx checkly deploy --force && npx checkly checks run --check-id …   1 passed
+$ npx checkly alert-channels logs 525495      2026-12-07 01:41:22 UTC  success  email  Email is sent successfully
+$ npx checkly destroy --force                 All resources of "Alert email test" deleted          (8:42:02 pm)
+```
+
+Result: the alerting path in this repo works. The failure email was sent about 26 s after the failing run, and the
+recovery email about 5 s after the passing run. Checkly's log proves the emails were sent; it does not prove delivery,
+which is an inbox check. One practical note: read the channel log a minute after the run, not straight away.
+
+This repo's channel still points to the customer's address, as the challenge asked.
+
+### Why I didn't check for Checkly's MCP server
+
+I worked the whole challenge through the Checkly CLI and never stopped to ask whether Checkly had an MCP server or a
+plugin for AI agents. The job looked straightforward: a CLI project, two flaky tests and some monitoring as code, and
+the CLI covered every step. So I didn't think to look. That was a miss, not a decision. Checkly's MCP server launched
+on 25 June 2026, and its plugin (the MCP server plus two skills, one of them Playwright guidance for agents) was
+already in the Anthropic plugin directory.
+
+What it would have made easier, and what I did instead:
+
+| Step | What I did (CLI) | What the MCP server or plugin offers |
+|---|---|---|
+| Fixing the flaky tests | Read the docs by hand, reproduced, many local and Checkly runs | A Playwright skill written by Checkly for agents, loaded before the fix |
+| Reading the deployed account back | `checks list`, `checks get --output json`, `alert-channels get/list` | Ask in plain words whether the deployed settings match the code |
+| Triage of a failure | Read the error from `checks get` | Error groups and Checkly's root cause analysis |
+| Proving an alert email was sent | `alert-channels logs` (above) | No alert-channel log tool, so no help here |
+| Deploying | `npx checkly deploy`, fresh-clone preview | Nothing: the MCP server does not deploy from local files |
+
+So it would not have changed the build or the deploy, and the CLI output in this log stays the record. It would have
+made the read-backs quicker, and the Playwright skill could have shortened the fixes. Next time, the first step on an
+unfamiliar product is to check whether the vendor ships an MCP server, skills or a plugin.
+
+Sources: https://www.checklyhq.com/docs/ai/mcp-server.md, https://www.checklyhq.com/docs/ai/mcp-server/tools.md,
+https://www.checklyhq.com/docs/ai/plugin.md, https://www.checklyhq.com/changelog/checkly-mcp-server/
